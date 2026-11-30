@@ -60,7 +60,7 @@ export const ROOM_TYPES = [
   'study-room',
   'special',
   'practice-room',
-  'rehearsal-room',
+  'rehearsal-hall',
   'lounge',
 ] as const;
 
