@@ -1,12 +1,15 @@
-import type { RoomType } from '@/types/types';
-
 export const FLOORS = Array.from({ length: 11 }, (_, floor) => floor);
 
 export function floorLabel(floor: number): string {
-  return floor === 0 ? 'G' : String(floor);
+  if (floor === 0) return 'Ground';
+  return floor > 0 ? String(floor) : `B${-floor}`;
 }
 
-export function roomTypeLabel(type: RoomType): string {
+export function floorName(floor: number): string {
+  return floor === 0 ? 'Ground floor' : `Floor ${floorLabel(floor)}`;
+}
+
+export function roomTypeLabel(type: string): string {
   return type
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))

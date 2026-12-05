@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { described, ErrorText, Field, input, inputBox } from '@/components/FormFields';
+import { described, ErrorText, Field, FormActions, input, inputBox } from '@/components/FormFields';
 import { FormSection } from '@/components/FormSection';
 import { RoomPhotoField } from '@/components/RoomPhotoField';
+import { eyebrow, textLink } from '@/components/ui/styles';
 import { useFormAction } from '@/components/useFormAction';
 import type { FormState } from '@/lib/forms';
 import { parseRoomForm, type RoomInput } from '@/lib/rooms/form';
@@ -22,7 +23,7 @@ interface RoomFormProps {
   cancelHref: string;
 }
 
-const checkbox = 'h-4 w-4 shrink-0 accent-blue-600';
+const checkbox = 'h-4 w-4 shrink-0';
 
 export function RoomForm({
   action,
@@ -72,8 +73,8 @@ export function RoomForm({
   }
 
   function tileClass(checked: boolean) {
-    return `rounded-lg border px-3 py-2.5 text-sm transition-colors ${
-      checked ? 'border-blue-600 bg-blue-50 text-blue-900' : 'border-gray-200 text-gray-900 hover:border-gray-300'
+    return `border px-3 py-2.5 text-sm transition-colors ${
+      checked ? 'border-selected-line bg-selected text-selected-ink' : 'border-line text-ink hover:border-line-strong'
     }`;
   }
 
@@ -94,7 +95,7 @@ export function RoomForm({
           {checked && (
             <>
               <div className="flex items-center gap-2">
-                <label htmlFor={quantityId} className="whitespace-nowrap text-gray-600">
+                <label htmlFor={quantityId} className="whitespace-nowrap text-ink-muted">
                   How many
                 </label>
                 <input
@@ -106,7 +107,7 @@ export function RoomForm({
                 />
               </div>
               <div className="flex min-w-56 flex-1 items-center gap-2">
-                <label htmlFor={detailsId} className="text-gray-600">
+                <label htmlFor={detailsId} className="text-ink-muted">
                   Details
                 </label>
                 <input
@@ -142,7 +143,7 @@ export function RoomForm({
               ))}
             </select>
             {addBuildingHref && (
-              <Link href={addBuildingHref} className="mt-1 inline-block text-sm text-blue-600 hover:underline">
+              <Link href={addBuildingHref} className={`mt-1 inline-block text-sm ${textLink}`}>
                 Building not listed? Add it
               </Link>
             )}
@@ -180,7 +181,7 @@ export function RoomForm({
           <Field id="capacity" label="Capacity" error={errors.capacity}>
             <input name="capacity" inputMode="numeric" defaultValue={initial?.capacity} className={input} {...described('capacity', errors.capacity)} />
           </Field>
-          <label htmlFor="accessible" className="flex cursor-pointer items-center gap-3 text-sm font-medium text-gray-700 sm:col-span-2">
+          <label htmlFor="accessible" className="flex cursor-pointer items-center gap-3 text-sm font-medium text-ink sm:col-span-2">
             <input id="accessible" name="accessible" type="checkbox" defaultChecked={initial?.accessible ?? true} className={checkbox} />
             Accessible
           </label>
@@ -219,7 +220,7 @@ export function RoomForm({
             const yesOrNo = inCategory.filter((feature) => !feature.counted);
             return (
               <fieldset key={category}>
-                <legend className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">{category}</legend>
+                <legend className={`mb-3 ${eyebrow}`}>{category}</legend>
                 {counted.length > 0 && <div className="mb-2 space-y-2">{counted.map(countedFeature)}</div>}
                 {yesOrNo.length > 0 && (
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -241,18 +242,7 @@ export function RoomForm({
         </div>
       </FormSection>
 
-      <div className="flex items-center justify-end gap-3 border-t border-gray-200 pt-6">
-        <Link href={cancelHref} className="rounded-lg px-4 py-2 text-gray-700 transition-colors hover:text-blue-600">
-          Cancel
-        </Link>
-        <button
-          type="submit"
-          disabled={pending || uploading.size > 0}
-          className="rounded-lg bg-blue-600 px-5 py-2 text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
-        >
-          {pending ? 'Saving…' : submitLabel}
-        </button>
-      </div>
+      <FormActions cancelHref={cancelHref} submitLabel={submitLabel} pending={pending} disabled={uploading.size > 0} />
     </form>
   );
 }

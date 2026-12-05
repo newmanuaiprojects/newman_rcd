@@ -1,8 +1,11 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import type { SearchFilters as FilterType, Building, Feature } from '@/types/types';
+import { input } from '@/components/FormFields';
+import { button, card, eyebrow, textLink } from '@/components/ui/styles';
+import { roomTypeLabel } from '@/lib/rooms/labels';
 import { ROOM_TYPES } from '@/types/types';
 
 interface SearchFiltersProps {
@@ -13,7 +16,6 @@ interface SearchFiltersProps {
 
 export function SearchFilters({ buildings, features, currentFilters }: SearchFiltersProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
   const [searchQuery, setSearchQuery] = useState(currentFilters.searchQuery || '');
@@ -63,7 +65,6 @@ export function SearchFilters({ buildings, features, currentFilters }: SearchFil
     );
   };
 
-  // Group features by category
   const featuresByCategory = features.reduce(
     (acc, feature) => {
       if (!acc[feature.category]) {
@@ -85,49 +86,40 @@ export function SearchFilters({ buildings, features, currentFilters }: SearchFil
     accessibleOnly ||
     selectedFeatures.length > 0;
 
+  const label = 'mb-2 block text-sm font-medium text-ink';
+
   return (
-    <div className="bg-white rounded-lg shadow p-6 sticky top-4">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+    <div className={`${card} sticky top-4 border-t-4 border-t-primary p-6`}>
+      <div className="mb-6 flex items-center justify-between">
+        <h2 className="font-heading text-lg font-bold text-ink">Filters</h2>
         {hasActiveFilters && (
-          <button
-            onClick={clearFilters}
-            className="text-sm text-blue-600 hover:text-blue-800"
-            disabled={isPending}
-          >
+          <button type="button" onClick={clearFilters} disabled={isPending} className={`text-sm font-medium ${textLink}`}>
             Clear all
           </button>
         )}
       </div>
 
       <div className="space-y-6">
-        {/* Search */}
         <div>
-          <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="search" className={label}>
             Search
           </label>
           <input
             id="search"
-            type="text"
+            type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && updateFilters()}
-            placeholder="Room, building, or both (e.g. Eck 260)..."
-            className="w-full px-3 py-2 border border-gray-300 text-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="e.g. Eck 260"
+            className={input}
           />
         </div>
 
-        {/* Building */}
         <div>
-          <label htmlFor="building" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="building" className={label}>
             Building
           </label>
-          <select
-            id="building"
-            value={selectedBuilding}
-            onChange={(e) => setSelectedBuilding(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 text-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
+          <select id="building" value={selectedBuilding} onChange={(e) => setSelectedBuilding(e.target.value)} className={input}>
             <option value="">All buildings</option>
             {buildings.map((building) => (
               <option key={building.id} value={building.id}>
@@ -137,52 +129,46 @@ export function SearchFilters({ buildings, features, currentFilters }: SearchFil
           </select>
         </div>
 
-        {/* Room Type */}
         <div>
-          <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-2">
-            Room Type
+          <label htmlFor="type" className={label}>
+            Room type
           </label>
-          <select
-            id="type"
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 text-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
+          <select id="type" value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className={input}>
             <option value="">All types</option>
             {ROOM_TYPES.map((type) => (
               <option key={type} value={type}>
-                {type.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                {roomTypeLabel(type)}
               </option>
             ))}
           </select>
         </div>
 
-        {/* Capacity */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Capacity</label>
+        <fieldset>
+          <legend className={label}>Capacity</legend>
           <div className="grid grid-cols-2 gap-2">
             <input
               type="number"
+              aria-label="Minimum capacity"
               value={minCapacity}
               onChange={(e) => setMinCapacity(e.target.value)}
               placeholder="Min"
               min="0"
-              className="px-3 py-2 border border-gray-300 text-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={input}
             />
             <input
               type="number"
+              aria-label="Maximum capacity"
               value={maxCapacity}
               onChange={(e) => setMaxCapacity(e.target.value)}
               placeholder="Max"
               min="0"
-              className="px-3 py-2 border border-gray-300 text-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={input}
             />
           </div>
-        </div>
+        </fieldset>
 
-        {/* Floor */}
         <div>
-          <label htmlFor="floor" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="floor" className={label}>
             Floor
           </label>
           <input
@@ -191,61 +177,50 @@ export function SearchFilters({ buildings, features, currentFilters }: SearchFil
             value={floor}
             onChange={(e) => setFloor(e.target.value)}
             placeholder="Any floor"
-            className="w-full px-3 py-2 border border-gray-300 text-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={input}
           />
         </div>
 
-        {/* Accessible */}
-        <div>
-          <label className="flex items-center space-x-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={accessibleOnly}
-              onChange={(e) => setAccessibleOnly(e.target.checked)}
-              className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-            />
-            <span className="text-sm font-medium text-gray-700">Accessible only</span>
-          </label>
-        </div>
+        <label className="flex cursor-pointer items-center gap-2">
+          <input type="checkbox" checked={accessibleOnly} onChange={(e) => setAccessibleOnly(e.target.checked)} className="h-4 w-4" />
+          <span className="text-sm font-medium text-ink">Accessible only</span>
+        </label>
 
-        {/* Features */}
         <div>
           <button
             type="button"
             onClick={() => setIsFeaturesExpanded(!isFeaturesExpanded)}
-            className="flex items-center justify-between w-full text-sm font-medium text-gray-700 mb-3 hover:text-gray-900 transition-colors"
+            aria-expanded={isFeaturesExpanded}
+            aria-controls="feature-filters"
+            className="mb-3 flex w-full items-center justify-between text-sm font-medium text-ink hover:text-link"
           >
             <span>Features</span>
             <svg
-              className={`w-4 h-4 transition-transform ${isFeaturesExpanded ? 'rotate-180' : ''}`}
+              className={`h-4 w-4 transition-transform ${isFeaturesExpanded ? 'rotate-180' : ''}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </button>
-          
+
           {isFeaturesExpanded && (
-            <div className="space-y-4">
+            <div id="feature-filters" className="space-y-4">
               {Object.entries(featuresByCategory).map(([category, categoryFeatures]) => (
                 <div key={category}>
-                  <h3 className="text-xs font-semibold text-gray-500 uppercase mb-2">
-                    {category}
-                  </h3>
+                  <h3 className={`mb-2 ${eyebrow}`}>{category}</h3>
                   <div className="space-y-2">
                     {categoryFeatures.map((feature) => (
-                      <label
-                        key={feature.id}
-                        className="flex items-center space-x-2 cursor-pointer"
-                      >
+                      <label key={feature.id} className="flex cursor-pointer items-center gap-2">
                         <input
                           type="checkbox"
                           checked={selectedFeatures.includes(feature.id)}
                           onChange={() => toggleFeature(feature.id)}
-                          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="h-4 w-4"
                         />
-                        <span className="text-sm text-gray-700">{feature.name}</span>
+                        <span className="text-sm text-ink">{feature.name}</span>
                       </label>
                     ))}
                   </div>
@@ -255,13 +230,8 @@ export function SearchFilters({ buildings, features, currentFilters }: SearchFil
           )}
         </div>
 
-        {/* Apply Filters Button */}
-        <button
-          onClick={updateFilters}
-          disabled={isPending}
-          className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isPending ? 'Applying...' : 'Apply Filters'}
+        <button type="button" onClick={updateFilters} disabled={isPending} className={button('primary', 'w-full')}>
+          {isPending ? 'Applying…' : 'Apply filters'}
         </button>
       </div>
     </div>
