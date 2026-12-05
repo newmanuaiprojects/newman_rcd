@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { described, Field, input } from '@/components/FormFields';
+import { described, Field, FormActions, input } from '@/components/FormFields';
 import { FormSection } from '@/components/FormSection';
 import { useFormAction } from '@/components/useFormAction';
 import { parseBuildingForm } from '@/lib/buildings/form';
@@ -34,18 +33,7 @@ export function BuildingForm({ action, cancelHref }: BuildingFormProps) {
         </div>
       </FormSection>
 
-      <div className="flex items-center justify-end gap-3 border-t border-gray-200 pt-6">
-        <Link href={cancelHref} className="rounded-lg px-4 py-2 text-gray-700 transition-colors hover:text-blue-600">
-          Cancel
-        </Link>
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-lg bg-blue-600 px-5 py-2 text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
-        >
-          {pending ? 'Saving…' : 'Add building'}
-        </button>
-      </div>
+      <FormActions cancelHref={cancelHref} submitLabel="Add building" pending={pending} />
     </form>
   );
 }

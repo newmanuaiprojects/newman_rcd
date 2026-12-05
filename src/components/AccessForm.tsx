@@ -20,7 +20,7 @@ export function AccessForm({ action, className, children }: AccessFormProps) {
         </fieldset>
       </form>
       {state.error && (
-        <p role="alert" className="text-sm text-red-600 max-w-xs">
+        <p role="alert" className="max-w-xs text-sm text-danger">
           {state.error}
         </p>
       )}
