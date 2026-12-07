@@ -3,7 +3,7 @@
 import { db } from '@/lib/db';
 import { buildings, rooms, features, roomFeatures } from '@/lib/db/schema';
 import { eq, sql, and, gte, lte, inArray } from 'drizzle-orm';
-import { parseRoomType, type SearchFilters, type RoomWithDetails, type Building, type Feature } from '@/types/types';
+import { parseFilterInteger, parseRoomType, type SearchFilters, type RoomWithDetails, type Building, type Feature } from '@/types/types';
 
 export async function searchRooms(filters: SearchFilters): Promise<RoomWithDetails[]> {
   const conditions = [];
@@ -17,16 +17,19 @@ export async function searchRooms(filters: SearchFilters): Promise<RoomWithDetai
     conditions.push(eq(rooms.roomType, roomType));
   }
 
-  if (filters.minCapacity !== undefined) {
-    conditions.push(gte(rooms.capacity, filters.minCapacity));
+  const minCapacity = parseFilterInteger(filters.minCapacity, 0);
+  if (minCapacity !== undefined) {
+    conditions.push(gte(rooms.capacity, minCapacity));
   }
 
-  if (filters.maxCapacity !== undefined) {
-    conditions.push(lte(rooms.capacity, filters.maxCapacity));
+  const maxCapacity = parseFilterInteger(filters.maxCapacity, 0);
+  if (maxCapacity !== undefined) {
+    conditions.push(lte(rooms.capacity, maxCapacity));
   }
 
-  if (filters.floor !== undefined) {
-    conditions.push(eq(rooms.floor, filters.floor));
+  const floor = parseFilterInteger(filters.floor);
+  if (floor !== undefined) {
+    conditions.push(eq(rooms.floor, floor));
   }
 
   if (filters.accessible !== undefined) {

@@ -65,3 +65,15 @@ export type RoomType = (typeof ROOM_TYPES)[number];
 export function parseRoomType(value: unknown): RoomType | undefined {
   return ROOM_TYPES.find((roomType) => roomType === value);
 }
+
+// Capacity and floor are stored as signed 32-bit integers in PostgreSQL.
+export function parseFilterInteger(value: unknown, minimum = -2_147_483_648): number | undefined {
+  if (typeof value === 'string') {
+    if (!/^[+-]?\d+$/.test(value.trim())) return undefined;
+    value = Number(value);
+  }
+
+  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
+  if (value < minimum || value > 2_147_483_647) return undefined;
+  return value;
+}
