@@ -2,6 +2,7 @@ import { SearchFilters } from '../components/SearchFilters';
 import { RoomList } from '../components/RoomList';
 import { searchRooms, getBuildings, getFeatures } from '@/actions/rooms';
 import { AuthButtons } from '@/components/LoginButtons';
+import { parseRoomType } from '@/types/types';
 
 interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -13,7 +14,7 @@ export default async function Home({ searchParams }: PageProps) {
   // Parse search parameters into filters
   const filters = {
     buildingId: typeof params.building === 'string' ? params.building : undefined,
-    roomType: typeof params.type === 'string' ? params.type : undefined,
+    roomType: parseRoomType(params.type),
     minCapacity: params.minCapacity ? parseInt(params.minCapacity as string) : undefined,
     maxCapacity: params.maxCapacity ? parseInt(params.maxCapacity as string) : undefined,
     floor: params.floor ? parseInt(params.floor as string) : undefined,

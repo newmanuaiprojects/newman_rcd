@@ -61,3 +61,7 @@ export const ROOM_TYPES = [
 ] as const;
 
 export type RoomType = (typeof ROOM_TYPES)[number];
+
+export function parseRoomType(value: unknown): RoomType | undefined {
+  return ROOM_TYPES.find((roomType) => roomType === value);
+}
