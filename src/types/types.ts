@@ -59,6 +59,9 @@ export const ROOM_TYPES = [
   'lobby',
   'study-room',
   'special',
+  'practice-room',
+  'rehearsal-hall',
+  'lounge',
 ] as const;
 
 export type RoomType = (typeof ROOM_TYPES)[number];
